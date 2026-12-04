@@ -1,0 +1,48 @@
+[package]
+name = "laravel-google2fa"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+authors = ["Özkan Özcan"]
+description = "OzSuite: Google Authenticator compatible two-factor authentication (TOTP/HOTP, QR codes, OTP middleware) for Laravel Rust"
+repository = "https://github.com/ozkanozcan/laravel-google2fa-rust"
+documentation = "https://docs.rs/laravel-google2fa"
+readme = "README.md"
+keywords = ["laravel", "2fa", "totp", "authenticator", "ozsuite"]
+categories = ["authentication", "web-programming", "cryptography"]
+include = ["src/**", "examples/**", "tests/**", "Cargo.toml", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE"]
+
+[features]
+default = ["laravel"]
+# The Laravel Rust integration: config section, service provider, OTP middleware, events and session handling.
+laravel = ["dep:laravel-rust", "dep:serde", "dep:serde_json"]
+# Inline QR codes (SVG and `data:` URIs) for the provisioning URL, through the `laravel-qrcode` crate.
+qrcode = ["dep:laravel-qrcode"]
+# PNG `data:` URIs for the provisioning QR code (needs `qrcode`).
+png = ["qrcode", "laravel-qrcode/png"]
+
+[dependencies]
+laravel-rust = { version = "0.1", default-features = false, optional = true }
+laravel-qrcode = { version = "0.1", default-features = false, optional = true }
+# The same crypto stack that laravel-rust compiles.
+getrandom = "0.4"
+hmac = "0.13"
+sha1 = "0.11"
+sha2 = "0.11"
+serde = { version = "1", optional = true }
+serde_json = { version = "1", optional = true }
+thiserror = "2"
+
+[dev-dependencies]
+laravel-rust = { version = "0.1", default-features = false, features = ["minijinja"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[example]]
+name = "totp"
+
+[[example]]
+name = "middleware"
+required-features = ["laravel"]
